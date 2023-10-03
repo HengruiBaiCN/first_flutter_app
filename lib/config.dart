@@ -1,6 +1,7 @@
 class Config {
   static String key = "";
   static String secret = "";
+  static String credentials = 'consumer_key=$key&consumer_secret=$secret';
   static String token = "";
   static String url = "https://dilkara.com.au/wp-json/wc/v3/";
   static String custormerUrl = "customers/";
