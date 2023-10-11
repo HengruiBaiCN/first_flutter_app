@@ -26,6 +26,12 @@ class _WidgetHomeProductsState extends State<WidgetHomeProducts> {
     products = apiService.getProductsByTag(tagName: widget.tagId);
   }
 
+  List<Product> getTopProducts(int count) {
+    List<Product> sortedProducts = List.from(products as Iterable)
+      ..sort((a, b) => b.quantity.compareTo(a.quantity));
+    return sortedProducts.take(count).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -89,7 +95,7 @@ class _WidgetHomeProductsState extends State<WidgetHomeProducts> {
       child: ListView.builder(
         shrinkWrap: true,
         physics: const ClampingScrollPhysics(),
-        scrollDirection: Axis.horizontal,
+        scrollDirection: Axis.vertical,
         itemCount: products.length,
         itemBuilder: (context, index) {
           var data = products[index];
