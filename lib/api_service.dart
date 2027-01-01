@@ -17,7 +17,7 @@ import 'package:first_flutter_app/models/product.dart';
 
 class APIService {
   Future<bool> createCustomer(CustomerModel model) async {
-    var authToken = base64Encode(utf8.encode("${Config.key}:${Config.secret}"));
+    if (!Config.storeEnabled) return false;
 
     bool ret = false;
 
@@ -25,7 +25,6 @@ class APIService {
       var response = await Dio().post(Config.url + Config.custormerUrl,
           data: model.toJson(),
           options: Options(headers: {
-            HttpHeaders.authorizationHeader: "Basic $authToken",
             HttpHeaders.contentTypeHeader: "application/json"
           }));
 
@@ -45,10 +44,11 @@ class APIService {
 
   Future<List<Category>> getCategories() async {
     List<Category> data = [];
+    if (!Config.storeEnabled) return data;
 
     try {
       String url =
-          "${Config.url}${Config.categoryUrl}?${Config.credentials}&per_page=100";
+          "${Config.url}${Config.categoryUrl}?per_page=100";
       var response = await Dio().get(url,
           options: Options(
               headers: {HttpHeaders.contentTypeHeader: "application/json"}));
@@ -68,10 +68,11 @@ class APIService {
 
   Future<List<Product>> getProducts() async {
     List<Product> data = [];
+    if (!Config.storeEnabled) return data;
 
     try {
       String url =
-          "${Config.url}${Config.productUrl}?${Config.credentials}&per_page=100";
+          "${Config.url}${Config.productUrl}?per_page=100";
       var response = await Dio().get(url,
           options: Options(
               headers: {HttpHeaders.contentTypeHeader: "application/json"}));
@@ -101,6 +102,7 @@ class APIService {
     String? sortOrder = 'asc',
   }) async {
     List<Product> data = [];
+    if (!Config.storeEnabled) return data;
 
     try {
       String parameter = "";
@@ -133,7 +135,7 @@ class APIService {
         parameter += "&order=$sortOrder";
       }
 
-      String url = "${Config.url}products?$parameter&${Config.credentials}";
+      String url = "${Config.url}products?$parameter";
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
         // print('object');
@@ -155,7 +157,7 @@ class APIService {
 
   //   try {
   //     String url =
-  //         "${Config.url}${Config.mediaUrl}?${Config.credentials}&per_page=100";
+  //         "${Config.url}${Config.mediaUrl}?per_page=100";
   //     var response = await Dio().get(url,
   //         options: Options(
   //             headers: {HttpHeaders.contentTypeHeader: "application/json"}));
@@ -170,6 +172,7 @@ class APIService {
   // }
 
   Future<CartResponseModel?> addToCart(CartRequestModel model) async {
+    if (!Config.storeEnabled) return null;
     model.userId = int.parse(Config.userID);
 
     CartResponseModel cartResponseModel;
@@ -201,8 +204,9 @@ class APIService {
       data: [],
     );
 
+    if (!Config.storeEnabled) return responseModel;
     try {
-      String url = Config.storeUrl + Config.userID + Config.credentials;
+      String url = Config.storeUrl + Config.userID;
 
       var response = await Dio().get(url,
           options: Options(
